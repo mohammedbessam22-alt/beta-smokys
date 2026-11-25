@@ -1,0 +1,96 @@
+/* Staff app download page (/staff-app/). Standalone: does not load the main
+   site stylesheet. Tokens follow the site's teal brand + the staff app palette. */
+:root {
+  --teal: hsl(174, 72%, 25%);
+  --staff-teal: #0f5e57;
+  --staff-teal-dark: #002826;
+  --staff-bg: #f3f6f5;
+  --white: #ffffff;
+  --ink: #14201f;
+  --muted: #5b6b69;
+  --on-teal-muted: #cfe5e1;
+  --line: #e5eceb;
+  --tap: #f59e0b;
+  --radius-l: 24px;
+  --radius-m: 16px;
+  --ff-body: 'Cairo', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--staff-bg); color: var(--ink); font-family: var(--ff-body); line-height: 1.6; }
+img { max-width: 100%; display: block; }
+a { color: var(--staff-teal); }
+
+.container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+/* Hero */
+.hero { background: var(--staff-teal); color: var(--white); }
+.hero-inner { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
+.hero-text { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.badge { align-self: flex-start; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.14); padding: 6px 12px; border-radius: 999px; }
+.hero h1 { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.25; }
+.lead { margin: 0; font-size: 17px; color: var(--on-teal-muted); max-width: 540px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: var(--radius-m); font-weight: 800; font-size: 16px; text-decoration: none; }
+.btn-light { background: var(--white); color: var(--staff-teal); }
+.btn-light:hover, .btn-light:focus-visible { background: #e8f2f0; }
+.btn-outline { border: 1px solid rgba(255, 255, 255, 0.45); color: var(--white); font-weight: 700; }
+.btn-outline:hover, .btn-outline:focus-visible { background: rgba(255, 255, 255, 0.1); }
+.btn:focus-visible { outline: 3px solid var(--tap); outline-offset: 2px; }
+.hint { margin: 0; font-size: 13px; color: var(--on-teal-muted); }
+.qr-box { flex: 1 1 200px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qr-box img { background: var(--white); padding: 12px; border-radius: var(--radius-l); width: 200px; height: 200px; }
+.qr-box span { font-size: 13px; color: var(--on-teal-muted); direction: ltr; }
+.is-phone .qr-box { display: none; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding-top: 32px; padding-bottom: 24px; }
+.platform { background: var(--white); border-radius: var(--radius-l); padding: 24px 20px; border: 2px solid transparent; }
+.platform.is-mine { border-color: var(--staff-teal); }
+.platform-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.platform-head h2 { margin: 0; font-size: 24px; font-weight: 800; }
+.platform-head span { font-size: 13px; color: var(--muted); }
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.step { display: flex; gap: 16px; align-items: center; }
+.step-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.step-text h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.step-text p { margin: 0; font-size: 14px; color: var(--muted); }
+.num { width: 32px; height: 32px; border-radius: 16px; background: var(--staff-teal); color: var(--white); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* CSS-drawn phones: the highlighted (amber) element is what to tap */
+.phone { width: 112px; height: 196px; flex-shrink: 0; border: 6px solid #1f2a29; border-radius: 20px; background: var(--staff-bg); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.phone--ios { border-radius: 24px; }
+.phone--dim { background: rgba(20, 32, 31, 0.55); justify-content: flex-end; }
+.ph-url { height: 14px; border-radius: 7px; background: var(--line); font-size: 8px; color: var(--muted); padding: 0 6px; display: flex; align-items: center; direction: ltr; }
+.ph-screen { flex: 1; border-radius: 8px; background: var(--staff-teal); }
+.ph-cta { min-height: 24px; border-radius: 7px; background: var(--white); color: var(--staff-teal); font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 2px; }
+.ph-cta--solid { background: var(--staff-teal); color: var(--white); }
+.ph-sheet { background: var(--white); border-radius: 10px; padding: 7px; display: flex; flex-direction: column; gap: 5px; font-size: 9px; }
+.ph-line { height: 14px; border-radius: 4px; background: var(--staff-bg); }
+.ph-bar { height: 26px; border-radius: 8px; background: var(--white); display: flex; align-items: center; justify-content: center; }
+.share { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.phone--home { background: #dbe7e5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 12px; }
+.phone--home i { aspect-ratio: 1; border-radius: 8px; background: #b8c9c6; }
+.phone--home i.app { background: var(--staff-teal); }
+.tap { outline: 2px solid var(--tap); outline-offset: 1px; }
+
+/* After install */
+.after { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding-bottom: 32px; }
+.after-card { background: var(--white); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.after-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.after-card p { margin: 0; font-size: 14px; color: var(--muted); }
+.kicker { font-size: 13px; font-weight: 800; color: var(--staff-teal); }
+
+.foot { text-align: center; padding: 8px 16px 32px; font-size: 14px; }
+
+@media (min-width: 768px) {
+  .hero-inner { padding-top: 56px; padding-bottom: 56px; }
+  .hero h1 { font-size: 44px; }
+  .lead { font-size: 18px; }
+  .platform { padding: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+html { scroll-behavior: smooth; }
