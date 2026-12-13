@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoky's Kirkuk — قائمة الطعام</title>
+<style>html,body{margin:0;height:100%;background:#1c1d19}</style>
+<script>
+// Thin router so the installed TV tile URL (/signage/menu/?screen=N) stays stable.
+// screen -> board:  1 برجر · 2 دجاج · 3 بوكسات · 4 رز · 5 راب/سلطات
+(function () {
+  var qs = location.search || "";
+  var m = /[?&]screen=(\d+)/.exec(qs);
+  var n = m ? parseInt(m[1], 10) : 1;
+  if (!(n >= 1 && n <= 5)) n = 1;
+  var rot = /[?&]rotate=(\d+)/.exec(qs);
+  var url = "/signage/menu/" + n + ".html" + (rot ? "?rotate=" + rot[1] : "");
+  location.replace(url);
+})();
+</script>
+</head>
+<body></body>
+</html>
