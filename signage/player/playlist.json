@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "Starter playlist. Edit this file to change what all screens show (screen-specific lists: add \"screens\": {\"1\": [...]}).",
+  "defaultSeconds": 8,
+  "slides": [
+    { "image": "/assets/images/banner-1.jpg", "title": "SMOKY'S GRILL HOUSE", "subtitle": "Slow smoked. Fresh every day." },
+    { "image": "/assets/images/banner-2.jpg", "title": "SMOKY'S GRILL HOUSE", "subtitle": "" },
+    { "image": "/assets/images/hero-banner.png", "title": "SMOKY'S", "subtitle": "smokys.net", "fit": "contain" },
+    { "image": "/assets/images/banner-3.jpg", "title": "", "subtitle": "" },
+    { "image": "/assets/images/banner-4.jpg", "title": "", "subtitle": "" }
+  ]
+}

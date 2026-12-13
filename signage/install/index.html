@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Smoky's Signage - TV App Installer</title>
+<!--
+  SELF-CONTAINED on purpose (inline CSS + JS, absolute https://www.smokys.net URLs) so the SAME file works:
+    a) at https://www.smokys.net/signage/install/  and
+    b) as the html_file of the vidaa-appstore server.py (vidaahub.com) on the owner's Mac.
+  Install call format taken from github.com/trialuser/vidaa-appstore (index-en.html + README) -
+  community reverse-engineered, NOT official Hisense documentation.
+  Nothing is installed automatically: the owner must press the button AND confirm.
+-->
+<style>
+  html, body { margin: 0; background: #06231f; color: #fff; font-family: Arial, Helvetica, sans-serif; }
+  body { font-size: 22px; line-height: 1.35; }
+  .head { background: #126b5f; padding: 18px 32px; border-bottom: 6px solid #e94444; }
+  .head img { width: 72px; height: 72px; vertical-align: middle; margin-right: 18px; border-radius: 10px; }
+  .head h1 { display: inline-block; vertical-align: middle; margin: 0; font-size: 38px; }
+  .wrap { padding: 20px 32px; }
+  h2 { font-size: 28px; color: #8fe3d6; margin: 24px 0 10px; border-bottom: 2px solid #1d5a52; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 7px 12px; border-bottom: 1px solid #1d4a44; vertical-align: top; word-break: break-all; }
+  td.k { width: 28%; color: #bfeee6; font-weight: bold; word-break: normal; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-weight: bold; }
+  .ok { color: #0b2b10; background: #5be37a; } .no { background: #c43232; } .warn { color: #2b2200; background: #ffd24a; } .info { background: #3a5f5a; }
+  select, button { font-size: 26px; padding: 12px 22px; border-radius: 10px; margin: 8px 12px 8px 0; }
+  select { background: #fff; color: #06231f; border: 3px solid #126b5f; }
+  button { background: #126b5f; color: #fff; border: 4px solid #fff; }
+  button.danger { background: #e94444; }
+  button[disabled] { background: #444; color: #999; border-color: #666; }
+  button:focus, select:focus { outline: 6px solid #ffd24a; }
+  #log { background: #000; color: #9ff59f; font-family: monospace; font-size: 20px; padding: 14px; min-height: 120px; white-space: pre-wrap; word-break: break-all; }
+  .big { font-size: 26px; padding: 14px 18px; background: #0c3a34; border: 3px solid #126b5f; }
+  .note { color: #bfeee6; font-size: 19px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <img src="https://www.smokys.net/signage/app/icon.png" alt="">
+  <h1>SMOKY'S SIGNAGE &mdash; TV APP INSTALLER</h1>
+</div>
+<div class="wrap">
+  <div class="big" id="verdict">Checking this TV&hellip; (if this text stays, JavaScript did not run)</div>
+
+  <h2>1. Choose this TV</h2>
+  <label>Screen number
+    <select id="screen"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+  </label>
+  <label>Picture rotation
+    <select id="rotate">
+      <option value="0">0&deg; (TV rotates by itself / landscape)</option>
+      <option value="90">90&deg; (portrait-mounted TV)</option>
+      <option value="270">270&deg; (portrait, other way)</option>
+    </select>
+  </label>
+  <br><button id="preview" type="button">Preview player on this TV</button>
+
+  <h2>2. App that will be installed</h2>
+  <table id="app"></table>
+
+  <h2>3. Checks</h2>
+  <table id="checks"></table>
+
+  <h2>4. Install</h2>
+  <button id="install" type="button" disabled>Install Smoky's app</button>
+  <button id="uninstall" type="button" class="danger" disabled>Remove Smoky's app</button>
+  <div id="ask" class="big" style="display:none"><div id="askText"></div>
+    <button id="askYes" type="button" class="danger">Yes, do it</button>
+    <button id="askNo" type="button">Cancel</button></div>
+  <p class="note">Only the Smoky's app (id shown above) can be installed or removed here. No other TV app is touched. Each button asks for confirmation.</p>
+  <div id="log"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var BASE = 'https://www.smokys.net';
+  var APP_NAME = 'Smokys';
+  var APP_ID = APP_NAME + 'debug';           /* same id pattern as upstream code: name + 'debug' */
+  var ICON = BASE + '/signage/app/icon.png'; /* 300x300 PNG (upstream: PNG 220-400 px) */
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function log(t) { var d = new Date(); $('log').innerHTML = esc(d.toTimeString().substr(0, 8) + '  ' + t) + '\n' + $('log').innerHTML; }
+  function appUrl() {
+    var u = BASE + '/signage/player/?screen=' + $('screen').value;
+    if ($('rotate').value !== '0') { u += '&rotate=' + $('rotate').value; }
+    return u;
+  }
+  function row(tbl, k, status, v) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="k">' + esc(k) + '</td><td>' + (status ? '<span class="badge ' + status + '">' +
+      ({ ok: 'YES', no: 'NO', warn: 'CHECK', info: 'INFO' }[status]) + '</span> ' : '') + esc(v) + '</td>';
+    $(tbl).appendChild(tr);
+  }
+  function has(fn) { try { return typeof window[fn] === 'function'; } catch (e) { return false; } }
+
+  var checks = { install: false, uninstall: false, icon: null, player: null };
+
+  function drawApp() {
+    $('app').innerHTML = '';
+    row('app', 'Name on TV', '', APP_NAME);
+    row('app', 'App id', '', APP_ID);
+    row('app', 'Opens', '', appUrl());
+    row('app', 'Icon', '', ICON);
+  }
+
+  function verdict() {
+    var v = $('verdict');
+    if (checks.install) {
+      v.innerHTML = '<span class="badge ok">INSTALL AVAILABLE</span> This page is allowed to install apps on this TV (host: <b>' +
+        esc(location.hostname) + '</b>). Choose the screen, check the app details, then press Install.';
+    } else {
+      v.innerHTML = '<span class="badge no">INSTALL NOT AVAILABLE HERE</span> The TV does not offer Hisense_installApp to <b>' +
+        esc(location.hostname || '(no host)') + '</b>. Per the vidaa-appstore project it is only offered to vidaahub.com. ' +
+        'Open this same page through the vidaahub.com setup on the Mac to install. The player itself still works: press Preview.';
+    }
+    $('install').disabled = !(checks.install && checks.icon === true && checks.player === true);
+    $('uninstall').disabled = !checks.uninstall;
+  }
+
+  function runChecks() {
+    $('checks').innerHTML = '';
+    row('checks', 'Page host', location.protocol === 'https:' ? 'info' : 'warn', location.protocol + '//' + location.hostname);
+    checks.install = has('Hisense_installApp');
+    checks.uninstall = has('Hisense_uninstallApp');
+    row('checks', 'Hisense_installApp', checks.install ? 'ok' : 'no', checks.install ? 'present (not called yet)' : 'not offered to this page');
+    row('checks', 'Hisense_uninstallApp', checks.uninstall ? 'ok' : 'no', checks.uninstall ? 'present (not called yet)' : 'not offered to this page');
+    row('checks', 'Hisense TV detected', has('Hisense_GetModelName') ? 'ok' : 'warn',
+      has('Hisense_GetModelName') ? 'yes' : 'Hisense functions missing - is this the TV browser?');
+
+    // Icon reachable from the TV (Image load works cross-origin).
+    checks.icon = null; checks.player = null;
+    var img = new Image();
+    img.onload = function () {
+      checks.icon = (img.width >= 220 && img.width <= 400);
+      row('checks', 'App icon loads', checks.icon ? 'ok' : 'warn', img.width + 'x' + img.height + ' PNG');
+      verdict();
+    };
+    img.onerror = function () { checks.icon = false; row('checks', 'App icon loads', 'no', 'could not load ' + ICON); verdict(); };
+    img.src = ICON + '?t=' + new Date().getTime();
+
+    // Player files reachable from the TV (script load works cross-origin).
+    window.SMOKYS_SIGNAGE_OK = undefined;
+    var s = document.createElement('script');
+    s.onload = function () {
+      checks.player = !!window.SMOKYS_SIGNAGE_OK;
+      row('checks', 'smokys.net player reachable', checks.player ? 'ok' : 'no', checks.player ? 'yes (' + window.SMOKYS_SIGNAGE_OK + ')' : 'file loaded but marker missing');
+      verdict();
+    };
+    s.onerror = function () { checks.player = false; row('checks', 'smokys.net player reachable', 'no', 'TV cannot reach ' + BASE); verdict(); };
+    s.src = BASE + '/signage/app/ok.js?t=' + new Date().getTime();
+    document.getElementsByTagName('head')[0].appendChild(s);
+    verdict();
+  }
+
+  /* Copied from vidaa-appstore index-en.html: asks the TV home screen to refresh its app list. */
+  function refreshAppsOnHisenseUI(info) {
+    try {
+      var m = { type: 'APPMessage', MsgType: 'appControl', action: 'updateAppState', source: 'browser', startAppType: 2,
+        param: { event: 'AllAppsUpdate', SubModuleName: 'AllApps', startFrom: '', appInfo: info } };
+      if (window.omi_platform) { window.omi_platform.sendPlatformMessage(JSON.stringify(m)); log('home screen refresh requested (omi_platform)'); }
+      else if (window.opera_omi) { window.opera_omi.sendPlatformMessage(JSON.stringify(m)); log('home screen refresh requested (opera_omi)'); }
+      else { log('no omi_platform/opera_omi - restart the TV if the app tile does not appear'); }
+    } catch (e) { log('home screen refresh failed: ' + e); }
+  }
+
+  /* On-screen confirmation (TV browsers may block window.confirm). */
+  var pendingAction = null;
+  function ask(text, action) {
+    pendingAction = action;
+    $('askText').innerHTML = esc(text).replace(/\n/g, '<br>');
+    $('ask').style.display = 'block';
+    try { $('askNo').focus(); } catch (e) { /* ignore */ }
+  }
+  function closeAsk() { $('ask').style.display = 'none'; pendingAction = null; }
+
+  function install() {
+    var url = appUrl();
+    ask('Install "' + APP_NAME + '" on this TV?\nIt will open: ' + url + '\nNo other app is changed.', function () { doInstall(url); });
+  }
+  function doInstall(url) {
+    var answered = false;
+    log('calling Hisense_installApp("' + APP_ID + '", "' + APP_NAME + '", icon x3, "' + url + '", "store", cb)');
+    try {
+      window.Hisense_installApp(APP_ID, APP_NAME, ICON, ICON, ICON, url, 'store', function (status) {
+        answered = true;
+        /* upstream semantics: falsy status = success, truthy = failure */
+        log('install callback status = ' + JSON.stringify(status));
+        if (!status) { log('RESULT: INSTALLED. Look for the "' + APP_NAME + '" tile in the TV apps list.'); refreshAppsOnHisenseUI(APP_ID); }
+        else { log('RESULT: TV reported install FAILED.'); }
+      });
+      log('call returned without error; waiting for the TV callback...');
+    } catch (e) { answered = true; log('RESULT: call threw: ' + e); }
+    setTimeout(function () { if (!answered) { log('no callback after 30 s - check the TV apps list, then report what you see'); } }, 30000);
+  }
+
+  function uninstall() {
+    ask('Remove the Smoky\'s app (id ' + APP_ID + ') from this TV?\nNo other app is changed.', doUninstall);
+  }
+  function doUninstall() {
+    var answered = false;
+    log('calling Hisense_uninstallApp("' + APP_ID + '", cb)');
+    try {
+      window.Hisense_uninstallApp(APP_ID, function (status) {
+        answered = true;
+        /* upstream semantics: truthy status = success */
+        log('uninstall callback status = ' + JSON.stringify(status));
+        if (status) { log('RESULT: REMOVED.'); refreshAppsOnHisenseUI(); } else { log('RESULT: TV reported remove FAILED.'); }
+      });
+    } catch (e) { answered = true; log('RESULT: call threw: ' + e); }
+    setTimeout(function () { if (!answered) { log('no callback after 30 s'); } }, 30000);
+  }
+
+  $('screen').onchange = drawApp;
+  $('rotate').onchange = drawApp;
+  $('preview').onclick = function () { location.href = appUrl(); };
+  $('install').onclick = install;
+  $('uninstall').onclick = uninstall;
+  $('askYes').onclick = function () { var a = pendingAction; closeAsk(); if (a) { a(); } };
+  $('askNo').onclick = function () { closeAsk(); log('cancelled'); };
+  drawApp();
+  runChecks();
+  try { $('screen').focus(); } catch (e) { /* ignore */ }
+}());
+</script>
+</body>
+</html>
