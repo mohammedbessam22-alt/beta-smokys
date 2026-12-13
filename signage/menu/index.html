@@ -8,16 +8,15 @@
 <script>
 // Router: the TV for screen N opens /signage/menu/?screen=N.
 // Boards: 1 برجر · 2 دجاج · 3 بوكسات · 4 رز · 5 راب/سلطات
-// SWAP: screens that alternate boards every 30 minutes.
+// SWAP: screens whose page fades between several boards every 30 s (built as swapN.html).
 // Screen 3 alternates boxes (3) with wraps/salads (5) while TV5 is broken.
-var SWAP = { "3": [3, 5] };
+var SWAP = { "3": true };
 (function () {
   var qs = location.search || "";
   var m = /[?&]screen=(\d+)/.exec(qs);
   var n = m ? parseInt(m[1], 10) : 1;
   if (!(n >= 1 && n <= 5)) n = 1;
-  var board = n, list = SWAP[String(n)];
-  if (list) board = list[Math.floor(Date.now() / 1800000) % list.length];
+  var board = SWAP[String(n)] ? "swap" + n : String(n);
   var rot = /[?&]rotate=(\d+)/.exec(qs);
   location.replace("/signage/menu/" + board + ".html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
 })();
