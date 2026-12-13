@@ -6,16 +6,20 @@
 <title>Smoky's Kirkuk — قائمة الطعام</title>
 <style>html,body{margin:0;height:100%;background:#1c1d19}</style>
 <script>
-// Thin router so the installed TV tile URL (/signage/menu/?screen=N) stays stable.
-// screen -> board:  1 برجر · 2 دجاج · 3 بوكسات · 4 رز · 5 راب/سلطات
+// Router: the TV for screen N opens /signage/menu/?screen=N.
+// Boards: 1 برجر · 2 دجاج · 3 بوكسات · 4 رز · 5 راب/سلطات
+// SWAP: screens that alternate boards every 30 minutes.
+// Screen 3 alternates boxes (3) with wraps/salads (5) while TV5 is broken.
+var SWAP = { "3": [3, 5] };
 (function () {
   var qs = location.search || "";
   var m = /[?&]screen=(\d+)/.exec(qs);
   var n = m ? parseInt(m[1], 10) : 1;
   if (!(n >= 1 && n <= 5)) n = 1;
+  var board = n, list = SWAP[String(n)];
+  if (list) board = list[Math.floor(Date.now() / 1800000) % list.length];
   var rot = /[?&]rotate=(\d+)/.exec(qs);
-  var url = "/signage/menu/" + n + ".html" + (rot ? "?rotate=" + rot[1] : "");
-  location.replace(url);
+  location.replace("/signage/menu/" + board + ".html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
 })();
 </script>
 </head>

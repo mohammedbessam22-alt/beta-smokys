@@ -8,14 +8,7 @@
 <script>
 // The installed TV tiles point here. Each screen now shows its menu board.
 // The old slideshow is kept at /signage/player/slideshow.html.
-(function () {
-  var qs = location.search || "";
-  var m = /[?&]screen=(\d+)/.exec(qs);
-  var n = m ? parseInt(m[1], 10) : 1;
-  if (!(n >= 1 && n <= 5)) n = 1;
-  var rot = /[?&]rotate=(\d+)/.exec(qs);
-  location.replace("/signage/menu/" + n + ".html" + (rot ? "?rotate=" + rot[1] : ""));
-})();
+location.replace("/signage/menu/" + (location.search || "?screen=1"));
 </script>
 </head>
 <body></body>
