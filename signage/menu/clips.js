@@ -11,7 +11,7 @@
   var screen = match ? match[1] : '1';
   var stage = document.getElementById('stage');
   var box, video, scene, list = [], index = 0, interval = 30, maxClip = 30, logoSeconds = 8, guard, busy = false, preload;
-  var LOGO = '/signage/menu/clips/smokys-logo.png?v=2';
+  var LOGO = '/signage/menu/clips/smokys-logo-glow.png?v=2', LOGO_BG = '/signage/menu/clips/logo-bg.jpg?v=2', hideTimer;
   var firstDelay = /[?&]clipdelay=(\d+)/.exec(location.search); // testing aid: seconds before the first clip
 
   function getJson(url, done) {
@@ -38,11 +38,17 @@
     video.setAttribute('webkit-playsinline', '');
     video.preload = 'auto';
     box.appendChild(video);
-    if (list.indexOf('logo') >= 0) { preload = new Image(); preload.src = LOGO; } // ready before its first entrance
+    if (list.indexOf('logo') >= 0) { preload = [new Image(), new Image()]; preload[0].src = LOGO; preload[1].src = LOGO_BG; } // ready before its first entrance
     document.body.appendChild(box);
-    video.addEventListener('playing', function () { box.className = 'on'; });
+    video.addEventListener('playing', function () { box.className = 'on'; hideMenu(); });
     video.addEventListener('ended', finish);
     video.addEventListener('error', finish);
+  }
+
+  // While the interlude covers the screen, stop painting the menu (snow, lights) underneath it.
+  function hideMenu() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { stage.style.visibility = 'hidden'; }, 900);
   }
 
   function place() {
@@ -53,14 +59,13 @@
   }
 
   function logoScene() {
-    var html = '<div class="smoke s1"></div><div class="smoke s2"></div><div class="smoke s3"></div>';
-    var i, size, dur;
-    for (i = 0; i < 46; i++) {
-      size = 3 + Math.floor(Math.random() * 7);
-      dur = 3.5 + Math.random() * 4.5;
-      html += '<i class="ember" style="left:' + Math.floor(Math.random() * 1080) + 'px;width:' + size + 'px;height:' + size +
-        'px;-webkit-animation-duration:' + dur + 's;animation-duration:' + dur + 's;-webkit-animation-delay:' +
-        (-Math.random() * dur) + 's;animation-delay:' + (-Math.random() * dur) + 's"></i>';
+    // Kept light for the TV: baked glow/background images, few plain embers, transform/opacity only.
+    var html = '', i, dur;
+    for (i = 0; i < 16; i++) {
+      dur = 4 + Math.random() * 4;
+      html += '<i class="ember" style="left:' + Math.floor(Math.random() * 1080) + 'px;-webkit-animation-duration:' + dur +
+        's;animation-duration:' + dur + 's;-webkit-animation-delay:' + (-Math.random() * dur) + 's;animation-delay:' +
+        (-Math.random() * dur) + 's"></i>';
     }
     html += '<div class="ring"></div><div class="logo"><img src="' + LOGO + '" alt=""></div><div class="rule"></div>';
     scene = document.createElement('div');
@@ -69,6 +74,7 @@
     box.appendChild(scene);
     video.style.display = 'none';
     box.className = 'on';
+    hideMenu();
     clearTimeout(guard);
     guard = setTimeout(finish, logoSeconds * 1000);
   }
@@ -95,6 +101,8 @@
     if (!busy) return; // ignore late events (e.g. error after src is cleared)
     busy = false;
     clearTimeout(guard);
+    clearTimeout(hideTimer);
+    stage.style.visibility = '';
     box.className = '';
     setTimeout(function () {
       if (scene) { box.removeChild(scene); scene = null; }
