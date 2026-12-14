@@ -98,7 +98,7 @@
     for (i = 0; i < 38; i++) {
       duration = 14 + Math.random() * 16;
       delay = -Math.random() * duration + 's';
-      html += '<div class="f" style="left:' + Math.floor(Math.random() * 1080) + 'px;font-size:' + (14 + Math.random() * 22) +
+      html += '<div class="f' + (i % 2 ? ' r' : '') + '" style="left:' + Math.floor(Math.random() * 1080) + 'px;font-size:' + (14 + Math.random() * 22) +
         'px;-webkit-animation-duration:' + duration + 's;animation-duration:' + duration + 's;-webkit-animation-delay:' +
         delay + ';animation-delay:' + delay + '">&#10052;</div>';
     }
