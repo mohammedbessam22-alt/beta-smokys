@@ -34,8 +34,9 @@
   }
 
   // Measure the TV clock against the server: 3 samples, keep the one with the shortest round trip.
-  function syncClock(done) {
+  function syncClock(done, tries) {
     var best = null, left = 3;
+    tries = tries || 0;
     function sample() {
       var t0 = new Date().getTime();
       getText('/signage/time?t=' + t0, function (text) {
@@ -46,7 +47,9 @@
         }
         left--;
         if (left > 0) setTimeout(sample, 300);
-        else { if (best) offset = best.offset; if (done) done(); }
+        else if (best) { offset = best.offset; if (done) done(); }
+        else if (tries < 20) setTimeout(function () { syncClock(done, tries + 1); }, 5000); // server unreachable: retry
+        else if (done) done(); // give up: run on the TV clock rather than never
       });
     }
     sample();
@@ -143,10 +146,11 @@
     }, 900);
   }
 
+  function loadConfig() {
   getText('/signage/menu/clips.json?t=' + new Date().getTime(), function (text) {
     var cfg = null;
-    try { cfg = JSON.parse(text); } catch (err) { return; }
-    if (!cfg || !cfg.screens) return;
+    try { cfg = JSON.parse(text); } catch (err) { cfg = null; }
+    if (!cfg || !cfg.screens) { setTimeout(loadConfig, 15000); return; } // network not ready yet (e.g. right after a TV restart)
     list = cfg.screens[screen] || [];
     var forced = /[?&]cliptest=([\w.\-]+)/.exec(location.search); // testing aid: force one clip on this browser only
     if (forced) list = [forced[1]];
@@ -159,4 +163,6 @@
     syncClock(scheduleNext);
     setInterval(function () { syncClock(null); }, 300000); // keep the TV clock offset fresh
   });
+  }
+  loadConfig();
 }());
