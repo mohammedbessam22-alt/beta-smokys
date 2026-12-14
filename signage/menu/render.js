@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var IMG_V = '2';
+  var IMG_V = '3';
   var stamp = '<div class="stamp">نفذ</div>';
   var escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
