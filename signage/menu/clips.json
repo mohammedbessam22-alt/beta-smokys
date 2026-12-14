@@ -1,0 +1,5 @@
+{
+  "intervalSeconds": 30,
+  "maxClipSeconds": 30,
+  "screens": { "1": [], "2": [], "3": [], "4": [], "5": [] }
+}
