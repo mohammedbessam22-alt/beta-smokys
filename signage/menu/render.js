@@ -111,21 +111,31 @@
       (feed.christmas ? christmasHtml() : '');
   }
 
-  function applyResult(state, result) {
+  // fromCache: the feed came from localStorage. Its reloadToken is never trusted (a stale cached
+  // token would reload the page in a loop when storage writes fail); only network answers count.
+  function applyResult(state, result, fromCache, now) {
     var feed = result.ok === true && result.feed;
     var action = { rerender: false, reload: false };
     if (!feed || typeof feed !== 'object' || !Array.isArray(feed.boards) || typeof feed.version !== 'string') return action;
-    action.reload = state.reloadToken != null && state.reloadToken !== feed.reloadToken;
+    if (!fromCache) {
+      state.lastOkAt = now == null ? new Date().getTime() : now;
+      if (state.reloadToken == null) state.reloadToken = feed.reloadToken;
+      else if (state.reloadToken !== feed.reloadToken) action.reload = true;
+    }
     if (feed.version !== state.version) {
       state.feed = feed;
       state.version = feed.version;
-      state.reloadToken = feed.reloadToken;
       action.rerender = true;
     }
     return action;
   }
 
-  var api = { renderBoard: renderBoard, renderScreen: renderScreen, applyResult: applyResult };
+  // Periodic memory-hygiene reload is only safe while the server is reachable.
+  function canReload(state, now) {
+    return state.lastOkAt != null && now - state.lastOkAt < 60000;
+  }
+
+  var api = { renderBoard: renderBoard, renderScreen: renderScreen, applyResult: applyResult, canReload: canReload };
   if (typeof window !== 'undefined') window.SignageRender = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }());

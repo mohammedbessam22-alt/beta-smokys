@@ -51,15 +51,12 @@
   }
 
   function receive(result, cached) {
-    var next = { feed: state.feed, version: state.version, reloadToken: state.reloadToken };
-    var action = renderer.applyResult(next, result);
-    if (action.rerender) {
-      display(next.feed);
-      state = next;
-      fit();
-    }
+    var next = { feed: state.feed, version: state.version, reloadToken: state.reloadToken, lastOkAt: state.lastOkAt };
+    var action = renderer.applyResult(next, result, cached, new Date().getTime());
+    if (action.rerender) display(next.feed);
+    state = next;
+    if (action.rerender) fit();
     if (!cached && (action.rerender || action.reload)) {
-      // Persist a changed reload token even when the version stayed the same.
       try { window.localStorage.setItem(key, JSON.stringify(result.feed)); }
       catch (err) { /* Storage is optional on the TV. */ }
     }
@@ -93,8 +90,22 @@
   window.addEventListener('resize', fit);
   poll();
   setInterval(poll, 30000);
-  setTimeout(function reloadOnline() {
-    if (navigator.onLine === false) setTimeout(reloadOnline, 60000);
-    else location.reload();
-  }, 600000);
+  // Memory hygiene: reload every 10 minutes, but only when the server answered in the last
+  // minute and the page itself can be fetched, so a dead internet never leaves the TV on an
+  // error page. Otherwise try again in a minute.
+  function periodicReload() {
+    if (!renderer.canReload(state, new Date().getTime())) { setTimeout(periodicReload, 60000); return; }
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', location.pathname + '?probe=' + Date.now(), true);
+      xhr.timeout = 10000;
+      xhr.onload = function () {
+        if (xhr.status === 200) location.reload();
+        else setTimeout(periodicReload, 60000);
+      };
+      xhr.onerror = xhr.ontimeout = function () { setTimeout(periodicReload, 60000); };
+      xhr.send();
+    } catch (err) { setTimeout(periodicReload, 60000); }
+  }
+  setTimeout(periodicReload, 600000);
 }());

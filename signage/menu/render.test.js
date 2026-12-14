@@ -72,3 +72,31 @@ test('escapes text that is not allowed HTML', () => {
   const html = R.renderBoard({ theme, cards: [card({ nameEn: '<script>x</script>' })] }, true);
   assert.ok(!html.includes('<script>x'));
 });
+
+test('cached feed never triggers a reload (reload token only trusted from the network)', () => {
+  const st = {};
+  R.applyResult(st, { ok: true, feed: feed([card()], { reloadToken: 'A', version: 'v1' }) }, true);
+  // first network answer has a different token: adopt it, no reload
+  let r = R.applyResult(st, { ok: true, feed: feed([card()], { reloadToken: 'B', version: 'v1' }) });
+  assert.equal(r.reload, false);
+  assert.equal(st.reloadToken, 'B');
+  // a later change from the network does reload
+  r = R.applyResult(st, { ok: true, feed: feed([card()], { reloadToken: 'C', version: 'v1' }) });
+  assert.equal(r.reload, true);
+});
+
+test('periodic reload only when the server answered recently', () => {
+  assert.equal(R.canReload({ lastOkAt: 1000000 }, 1000000 + 30000), true);
+  assert.equal(R.canReload({ lastOkAt: 1000000 }, 1000000 + 70000), false);
+  assert.equal(R.canReload({}, 1000000), false);
+});
+
+test('successful network result records lastOkAt, failures do not', () => {
+  const st = {};
+  R.applyResult(st, { ok: true, feed: feed([card()]) }, false, 5000);
+  assert.equal(st.lastOkAt, 5000);
+  R.applyResult(st, { ok: false }, false, 9000);
+  assert.equal(st.lastOkAt, 5000);
+  R.applyResult(st, { ok: true, feed: feed([card()]) }, true, 9000);
+  assert.equal(st.lastOkAt, 5000);
+});
