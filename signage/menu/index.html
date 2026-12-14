@@ -16,9 +16,10 @@ var SWAP = { "3": true };
   var m = /[?&]screen=(\d+)/.exec(qs);
   var n = m ? parseInt(m[1], 10) : 1;
   if (!(n >= 1 && n <= 5)) n = 1;
-  var board = SWAP[String(n)] ? "swap" + n : String(n);
+  // Live boards from the POS (admin → Menu Screens). Rollback: use the static line below instead.
+  // var board = SWAP[String(n)] ? "swap" + n : String(n); location.replace("/signage/menu/" + board + ".html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
   var rot = /[?&]rotate=(\d+)/.exec(qs);
-  location.replace("/signage/menu/" + board + ".html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
+  location.replace("/signage/menu/screen.html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
 })();
 </script>
 </head>
