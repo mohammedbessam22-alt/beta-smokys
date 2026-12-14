@@ -1,5 +1,6 @@
 {
   "intervalSeconds": 30,
   "maxClipSeconds": 30,
-  "screens": { "1": [], "2": [], "3": [], "4": [], "5": [] }
+  "logoSeconds": 8,
+  "screens": { "1": ["logo"], "2": ["logo"], "3": ["logo"], "4": ["logo"], "5": ["logo"] }
 }

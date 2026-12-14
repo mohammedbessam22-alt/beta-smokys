@@ -59,6 +59,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c1d19}
 .pill.sold{opacity:.45;text-decoration:line-through;color:#fff}
 #clipbox{position:absolute;left:50%;top:50%;width:1080px;height:1920px;-webkit-transform-origin:50% 50%;transform-origin:50% 50%;z-index:100;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity .8s;transition:opacity .8s}
 #clipbox.on{opacity:1}
+#logoscene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#0d0a08;background:radial-gradient(ellipse at 50% 45%,#3a2214 0%,#1a110b 45%,#070504 100%)}
+#logoscene .smoke{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 70%);-webkit-animation:lsmoke 9s ease-in-out infinite alternate;animation:lsmoke 9s ease-in-out infinite alternate}
+#logoscene .s1{left:-300px;top:1100px}
+#logoscene .s2{left:500px;top:900px;-webkit-animation-delay:-3s;animation-delay:-3s}
+#logoscene .s3{left:100px;top:1400px;-webkit-animation-delay:-6s;animation-delay:-6s}
+@-webkit-keyframes lsmoke{0%{-webkit-transform:translate(0,0) scale(1)}100%{-webkit-transform:translate(80px,-260px) scale(1.3)}}
+@keyframes lsmoke{0%{transform:translate(0,0) scale(1)}100%{transform:translate(80px,-260px) scale(1.3)}}
+#logoscene .ember{position:absolute;top:1960px;border-radius:50%;background:#ffb347;box-shadow:0 0 10px 3px rgba(255,120,30,.85);-webkit-animation:lember linear infinite;animation:lember linear infinite}
+@-webkit-keyframes lember{0%{-webkit-transform:translate(0,0);opacity:0}10%{opacity:1}100%{-webkit-transform:translate(60px,-2100px);opacity:0}}
+@keyframes lember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(60px,-2100px);opacity:0}}
+#logoscene .logo{position:absolute;left:90px;top:620px;width:900px;opacity:0;-webkit-animation:llogo 1.1s .35s cubic-bezier(.2,.9,.3,1.2) forwards,lbreathe 3s 1.6s ease-in-out infinite alternate;animation:llogo 1.1s .35s cubic-bezier(.2,.9,.3,1.2) forwards,lbreathe 3s 1.6s ease-in-out infinite alternate}
+#logoscene .logo img{width:900px;display:block;-webkit-filter:drop-shadow(0 0 18px rgba(255,140,40,.55));filter:drop-shadow(0 0 18px rgba(255,140,40,.55))}
+@-webkit-keyframes llogo{0%{opacity:0;-webkit-transform:scale(2.4)}60%{opacity:1}100%{opacity:1;-webkit-transform:scale(1)}}
+@keyframes llogo{0%{opacity:0;transform:scale(2.4)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@-webkit-keyframes lbreathe{0%{-webkit-transform:scale(1)}100%{-webkit-transform:scale(1.035)}}
+@keyframes lbreathe{0%{transform:scale(1)}100%{transform:scale(1.035)}}
+#logoscene .ring{position:absolute;left:290px;top:660px;width:500px;height:500px;border-radius:50%;border:10px solid rgba(255,140,40,.9);opacity:0;-webkit-animation:lring 1.2s 1.05s ease-out forwards;animation:lring 1.2s 1.05s ease-out forwards}
+@-webkit-keyframes lring{0%{opacity:.9;-webkit-transform:scale(.4)}100%{opacity:0;-webkit-transform:scale(2.6)}}
+@keyframes lring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+#logoscene .rule{position:absolute;left:240px;top:1170px;width:600px;height:6px;border-radius:3px;background:#ff8a1f;box-shadow:0 0 16px rgba(255,138,31,.9);-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-animation:lrule .9s 1.6s ease-out forwards;animation:lrule .9s 1.6s ease-out forwards}
+@-webkit-keyframes lrule{100%{-webkit-transform:scaleX(1)}}
+@keyframes lrule{100%{transform:scaleX(1)}}
 #clipbox video{width:100%;height:100%;object-fit:cover;display:block}
 .stamp{position:absolute;z-index:3;top:50%;left:50%;color:#D32F2F;border:6px solid #D32F2F;border-radius:14px;font:64px Lalezar,sans-serif;padding:0 22px;-webkit-transform:translate(-50%,-50%) rotate(-12deg);transform:translate(-50%,-50%) rotate(-12deg);background:rgba(255,255,255,.85)}
 </style>
@@ -67,6 +89,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c1d19}
 <div id="stage"></div>
 <script src="render.js?v=4"></script>
 <script src="screen.js?v=4"></script>
-<script src="clips.js?v=1"></script>
+<script src="clips.js?v=3"></script>
 </body>
 </html>
