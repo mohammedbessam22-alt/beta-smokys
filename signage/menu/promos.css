@@ -26,14 +26,17 @@
   -webkit-filter:drop-shadow(0 30px 30px rgba(50,8,0,.45));filter:drop-shadow(0 30px 30px rgba(50,8,0,.45));will-change:transform;
   -webkit-animation:pbob 3s ease-in-out infinite alternate;animation:pbob 3s ease-in-out infinite alternate}
 #promoscene .pbrow{left:0;right:0;top:1660px;text-align:center;font-size:0}
-#promoscene .pbadge{position:relative;display:inline-block;vertical-align:top;margin:0 20px;width:210px;height:210px;box-sizing:border-box;border-radius:50%;
-  border:5px solid #FFE7B8;background:#2B160C;color:#fff;text-align:center;-webkit-animation-name:ppop;animation-name:ppop}
-#promoscene .pbadge.alt{background:#FFE7B8;border-color:#2B160C;color:#2B160C}
+#promoscene .pbadge{position:relative;display:inline-block;vertical-align:top;margin:0 14px;width:400px;height:170px;box-sizing:border-box;
+  padding-top:32px;text-align:center;-webkit-animation-name:ppop;animation-name:ppop}
+/* the menu's brush swatches (screen.html .br-c / .br-l) */
+#promoscene .pbrush-d{background:url(/signage/menu/assets/5ab4db528ca398a50e9d2e8ca4c3fbb8.png?v=1) center/100% 100% no-repeat;color:#fff}
+#promoscene .pbrush-l{background:url(/signage/menu/assets/99c688c1505be2d1e7ad25063f18a683.png?v=1) center/100% 100% no-repeat;color:#2F302A}
+#promoscene .pbadge.solo{width:520px;height:190px;padding-top:44px}
 #promoscene .pbadge div{position:static}
-#promoscene .plabel{font-family:'Cairo',sans-serif;font-weight:700;font-size:30px;line-height:1;color:#FFE7B8;margin-top:38px}
-#promoscene .pbadge.alt .plabel{color:#2B160C}
-#promoscene .pprice{font-family:'Lalezar',sans-serif;font-size:58px;line-height:1.1;margin-top:12px}
-#promoscene .pbadge .pprice:first-child{margin-top:68px}
+#promoscene .plabel{font-family:'Cairo',sans-serif;font-weight:700;font-size:30px;line-height:1.1;color:#F3C9A6}
+#promoscene .pbrush-l .plabel{color:#9A4A1C}
+#promoscene .pprice{font-family:'Lalezar',sans-serif;font-size:64px;line-height:1.1}
+#promoscene .pbadge .pprice:first-child{font-size:80px;margin-top:-4px}
 
 @-webkit-keyframes pglow{0%{opacity:.55}100%{opacity:.9}}
 @keyframes pglow{0%{opacity:.55}100%{opacity:.9}}

@@ -66,3 +66,11 @@ test('a bad colour falls back to the default', () => {
 test('the clip lasts 8 s', () => {
   assert.strictEqual(P.CLIP_MS, 8000);
 });
+
+test('price tags use the menu paint-brush swatches, not circles', () => {
+  const html = P.renderPromo(promo(), () => 0.5);
+  assert.strictEqual(count(html, /class="pbadge pbrush-d"/g), 1);
+  assert.strictEqual(count(html, /class="pbadge pbrush-l"/g), 1);
+  const one = P.renderPromo(promo({ prices: [{ label: '', price: '6,500' }] }), () => 0.5);
+  assert.strictEqual(count(one, /class="pbadge pbrush-d solo"/g), 1);
+});

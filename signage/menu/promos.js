@@ -50,7 +50,8 @@
     html += '<div class="pbrow">';
     var prices = promo.prices || [];
     for (var b = 0; b < prices.length && b < 3; b++) {
-      html += '<div class="pbadge' + (b % 2 ? ' alt' : '') + '" style="' + delay(b * 0.2) + '">' +
+      // Same paint-brush swatches as the menu cards: charcoal first, cream second.
+      html += '<div class="pbadge ' + (b % 2 ? 'pbrush-l' : 'pbrush-d') + (prices.length === 1 ? ' solo' : '') + '" style="' + delay(b * 0.2) + '">' +
         (prices[b].label ? '<div class="plabel">' + esc(prices[b].label) + '</div>' : '') +
         '<div class="pprice">' + esc(prices[b].price) + '</div></div>';
     }
