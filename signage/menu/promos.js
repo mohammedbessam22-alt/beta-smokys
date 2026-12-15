@@ -5,6 +5,7 @@
   'use strict';
 
   var CLIP_MS = 8000;
+  var WALL_LOGO_EVERY = 5; // wall: 4 promo breaks, then 1 logo break
   var STAGGER_MS = 30000; // screen N waits (N-1) x 30 s so screens never all flash at once
   var LOGO = '/signage/menu/clips/smokys-logo.png?v=2';
   var DEFAULT_BG = '#D24E1A';
@@ -69,6 +70,16 @@
   // A promo is due when one of its boundaries k*interval + offset fell inside this slot's period.
   function pick(promos, screen, slotStartMs, periodMs, readyIds) {
     if (!promos || !promos.length) return null;
+    // Wall promos: every break plays one, except every WALL_LOGO_EVERY-th break, which is the logo.
+    // The slot number comes from server time, so every screen shows the same rank at once.
+    var wall = [];
+    for (var j = 0; j < promos.length; j++) if (promos[j].wall && readyIds && readyIds[promos[j].id]) wall.push(promos[j]);
+    if (wall.length) {
+      var slot = Math.floor(slotStartMs / periodMs);
+      if (slot % WALL_LOGO_EVERY === WALL_LOGO_EVERY - 1) return null;
+      var promoSlots = slot - Math.floor(slot / WALL_LOGO_EVERY); // promo breaks before this one
+      return wall[promoSlots % wall.length];
+    }
     var due = [], k = 0;
     for (var i = 0; i < promos.length; i++) {
       var p = promos[i];

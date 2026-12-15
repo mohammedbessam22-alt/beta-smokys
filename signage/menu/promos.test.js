@@ -82,3 +82,11 @@ test('long Arabic headlines shrink so they fit the 1080 px screen', () => {
   assert.ok(size('هني ماسترد') < size('دوريتوس'));
   assert.ok(size('هني ماسترد') >= 150);
 });
+
+test('wall: four promo breaks, then the logo, the same slots on every screen', () => {
+  const w = [promo({ id: 'a', wall: true, intervalSeconds: 70 }), promo({ id: 'b', wall: true, intervalSeconds: 70 }), promo({ id: 'c', wall: true, intervalSeconds: 70 })];
+  const r = ready('a', 'b', 'c'), seq = (screen) => { const out = []; for (let s = 100; s < 110; s++) { const p = P.pick(w, screen, s * 35000, 35000, r); out.push(p ? p.id : 'logo'); } return out.join(' '); };
+  // slots 100..109: 104 and 109 are logo slots; items keep rotating across the logo
+  assert.strictEqual(seq(1), 'c a b c logo a b c a logo');
+  assert.strictEqual(seq(5), seq(1));
+});
