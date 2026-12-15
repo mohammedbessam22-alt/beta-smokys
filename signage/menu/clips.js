@@ -20,7 +20,7 @@
   var LOGO = '/signage/menu/clips/smokys-logo-glow.png?v=2', LOGO_BG = '/signage/menu/clips/logo-bg.jpg?v=2', hideTimer, nextTimer;
   var offset = 0; // server time minus TV time, ms
   var firstDelay = /[?&]clipdelay=(\d+)/.exec(location.search); // testing aid: seconds before the first clip (unsynced)
-  var Promo = window.SignagePromo, promoReady = {}, promoVersion = null, isPromo = false;
+  var Promo = window.SignagePromo, promoReady = {}, promoVersion = null, isPromo = false, fading = false;
   var forcedPromo = /[?&]promo=([\w\-]+)/.exec(location.search);
   forcedPromo = forcedPromo ? forcedPromo[1] : null;
 
@@ -36,9 +36,9 @@
       promoVersion = feed.version;
       if (promos) Promo.preload(promos, function (ready) { promoReady = ready; });
     }
-    if (forcedPromo && promoReady[forcedPromo] && box && !busy) {
+    if (forcedPromo && promoReady[forcedPromo] && box && !busy && !fading) {
       for (var i = 0; promos && i < promos.length; i++) {
-        if (promos[i].id === forcedPromo) { forcedPromo = null; busy = true; place(); promoScene(promos[i]); return; }
+        if (promos[i].id === forcedPromo) { forcedPromo = null; clearTimeout(nextTimer); busy = true; place(); promoScene(promos[i]); return; }
       }
     }
   }
@@ -144,7 +144,7 @@
   }
 
   function start(slot, test) {
-    if (busy) return; // a forced promo is still playing; finish() schedules the next slot
+    if (busy || fading) return; // a forced promo is playing or fading out; finish() schedules the next slot
     var promo = !test && Promo ? Promo.pick(feedPromos(), screen, slot * period(), period(), promoReady) : null;
     if (!promo && !list.length) { setTimeout(scheduleNext, 1000); return; }
     busy = true;
@@ -178,7 +178,9 @@
     stage.style.visibility = '';
     box.className = isPromo ? 'promo' : ''; // promo fades out in 400 ms, the logo/video in 800 ms
     isPromo = false;
+    fading = true;
     setTimeout(function () {
+      fading = false;
       box.className = '';
       if (scene) { box.removeChild(scene); scene = null; }
       try { video.pause(); } catch (err) {}
