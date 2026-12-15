@@ -24,6 +24,13 @@
     return '-webkit-animation-delay:' + s + ';animation-delay:' + s + ';';
   }
 
+  // Lalezar at 300 px fits about 5 Arabic letters across 1080 px; longer headlines step down.
+  function headlineSize(text) {
+    var n = String(text || '').length;
+    if (n <= 5) return '';
+    return ' style="font-size:' + (n <= 7 ? 240 : n <= 10 ? 180 : 150) + 'px"';
+  }
+
   function renderPromo(promo, rand) {
     rand = rand || Math.random;
     var html = '<div id="promoscene" dir="rtl">';
@@ -33,7 +40,7 @@
       html += '<i class="pspark" style="left:' + sp[0] + 'px;top:' + sp[1] + 'px;width:' + sp[2] + 'px;height:' + sp[2] + 'px;' + delay(s * 0.3) + '"></i>';
     }
     html += '<img class="plogo" src="' + LOGO + '" alt="">';
-    html += '<div class="phead"><div class="par">' + esc(promo.headlineAr) + '</div>' +
+    html += '<div class="phead"><div class="par"' + headlineSize(promo.headlineAr) + '>' + esc(promo.headlineAr) + '</div>' +
       '<div class="pen" dir="ltr">' + esc(promo.headlineEn) + '</div>' +
       (promo.taglineAr ? '<div class="ptag">' + esc(promo.taglineAr) + '</div>' : '') + '</div>';
     html += '<div class="pshadow"></div>';

@@ -74,3 +74,11 @@ test('price tags use the menu paint-brush swatches, not circles', () => {
   const one = P.renderPromo(promo({ prices: [{ label: '', price: '6,500' }] }), () => 0.5);
   assert.strictEqual(count(one, /class="pbadge pbrush-d solo"/g), 1);
 });
+
+test('long Arabic headlines shrink so they fit the 1080 px screen', () => {
+  const size = (ar) => { const m = /class="par" style="font-size:(\d+)px"/.exec(P.renderPromo(promo({ headlineAr: ar }), () => 0.5)); return m ? Number(m[1]) : 300; };
+  assert.strictEqual(size('تكساس'), 300);
+  assert.ok(size('دوريتوس') < 300);
+  assert.ok(size('هني ماسترد') < size('دوريتوس'));
+  assert.ok(size('هني ماسترد') >= 150);
+});
