@@ -19,7 +19,8 @@ var SWAP = { "3": true };
   // Live boards from the POS (admin → Menu Screens). Rollback: use the static line below instead.
   // var board = SWAP[String(n)] ? "swap" + n : String(n); location.replace("/signage/menu/" + board + ".html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
   var rot = /[?&]rotate=(\d+)/.exec(qs);
-  location.replace("/signage/menu/screen.html?screen=" + n + (rot ? "&rotate=" + rot[1] : ""));
+  var promo = /[?&]promo=([\w\-]+)/.exec(qs);
+  location.replace("/signage/menu/screen.html?screen=" + n + (rot ? "&rotate=" + rot[1] : "") + (promo ? "&promo=" + promo[1] : ""));
 })();
 </script>
 </head>

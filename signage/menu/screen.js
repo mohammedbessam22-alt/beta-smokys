@@ -55,6 +55,7 @@
     var action = renderer.applyResult(next, result, cached, new Date().getTime());
     if (action.rerender) display(next.feed);
     state = next;
+    window.SignageFeed = state.feed; // read by clips.js for promo flash clips
     if (action.rerender) fit();
     if (!cached && (action.rerender || action.reload)) {
       try { window.localStorage.setItem(key, JSON.stringify(result.feed)); }
