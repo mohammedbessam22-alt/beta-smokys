@@ -8,7 +8,8 @@ const vm = require('vm');
 const SRC = fs.readFileSync(__dirname + '/clips.js', 'utf8');
 const PERIOD = 35000;
 
-function harness(startMs, search) {
+function harness(startMs, search, opts) {
+  opts = opts || {};
   let now = startMs, seq = 0;
   const timers = new Map();
   function addTimer(fn, ms, every) { const id = ++seq; timers.set(id, { at: now + Math.max(0, ms || 0), fn, every }); return id; }
@@ -35,7 +36,7 @@ function harness(startMs, search) {
       this.onload();
     }, 5);
   };
-  const promos = [{ id: 'p1', intervalSeconds: 150, wall: false }];
+  const promos = opts.promos || [{ id: 'p1', intervalSeconds: 150, wall: false }];
   const ctx = {
     location: { search },
     document: { getElementById: () => stage, createElement: el, body },
@@ -45,10 +46,13 @@ function harness(startMs, search) {
   };
   ctx.window = ctx;
   ctx.SignageFeed = { version: 'v1', promos };
-  ctx.SignagePromo = { pick: () => null, renderPromo: () => '<div id="promoscene"></div>', preload: (p, done) => done({ p1: true }), CLIP_MS: 8000 };
+  ctx.SignagePromo = opts.real
+    ? Object.assign({}, require('./promos.js'), { preload: opts.preload })
+    : { pick: () => null, renderPromo: () => '<div id="promoscene"></div>', preload: (p, done) => done({ p1: true }), CLIP_MS: 8000 };
   vm.runInNewContext(SRC, ctx);
   const box = () => body.children[0];
   let maxScenes = 0;
+  const promoPlays = new Set();
   return {
     box,
     runUntil(t) {
@@ -60,11 +64,14 @@ function harness(startMs, search) {
         now = tm.at;
         if (tm.every) tm.at += tm.every; else timers.delete(id);
         tm.fn();
+        if (box()) box().children.forEach((c) => { if (c.html && c.html.indexOf('promoscene') >= 0) c.seenPromo = true; });
+        if (box() && box().children.some((c) => c.seenPromo)) promoPlays.add(Math.floor(now / PERIOD));
         if (box()) maxScenes = Math.max(maxScenes, box().children.filter((c) => c.tag !== 'video').length);
       }
       now = t;
     },
     maxScenes: () => maxScenes,
+    promoPlays: () => promoPlays.size,
   };
 }
 
@@ -82,4 +89,16 @@ test('without promos the logo still plays at each slot', () => {
   const h = harness(1000 * PERIOD + 1000, '?screen=3');
   h.runUntil(1001 * PERIOD + 1000);
   assert.strictEqual(h.maxScenes(), 1);
+});
+
+test('a promo whose images failed to load is retried and plays later without a page reload', () => {
+  let calls = 0;
+  const preload = (p, done) => { calls++; done(calls === 1 ? {} : { w1: true }); }; // first attempt fails (Wi-Fi blip)
+  const h = harness(1000 * PERIOD + 1000, '?screen=1', {
+    real: true, preload,
+    promos: [{ id: 'w1', intervalSeconds: 70, wall: true, headlineAr: 'x', headlineEn: 'X', hero: '/h.png', crumbs: [], prices: [] }],
+  });
+  h.runUntil(1000 * PERIOD + 10 * 60000);
+  assert.ok(calls >= 2, 'preload never retried');
+  assert.ok(h.promoPlays() > 0, 'promo never played after the retry');
 });

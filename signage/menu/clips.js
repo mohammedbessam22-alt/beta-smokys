@@ -21,6 +21,7 @@
   var offset = 0; // server time minus TV time, ms
   var firstDelay = /[?&]clipdelay=(\d+)/.exec(location.search); // testing aid: seconds before the first clip (unsynced)
   var Promo = window.SignagePromo, promoReady = {}, promoVersion = null, isPromo = false, fading = false;
+  var preloadRun = 0, preloadBusy = false, preloadAt = 0, RETRY_MS = 60000;
   var forcedPromo = /[?&]promo=([\w\-]+)/.exec(location.search);
   forcedPromo = forcedPromo ? forcedPromo[1] : null;
 
@@ -29,13 +30,27 @@
     return feed && feed.promos && feed.promos.length ? feed.promos : null;
   }
 
+  function missingPromo(promos) {
+    for (var i = 0; promos && i < promos.length; i++) if (!promoReady[promos[i].id]) return true;
+    return false;
+  }
+
   // Preload each new feed's promo images; a promo may only play once everything it shows has loaded.
+  // Images that failed (Wi-Fi blip after a power cut) are retried every minute, no page reload needed.
   function promoTick() {
-    var feed = window.SignageFeed, promos = feedPromos();
-    if (Promo && feed && feed.version !== promoVersion) {
+    var feed = window.SignageFeed, promos = feedPromos(), t = new Date().getTime();
+    var changed = feed && feed.version !== promoVersion;
+    if (Promo && promos && (changed || (missingPromo(promos) && !preloadBusy && t - preloadAt >= RETRY_MS))) {
+      var run = ++preloadRun;
       promoVersion = feed.version;
-      if (promos) Promo.preload(promos, function (ready) { promoReady = ready; });
-    }
+      preloadBusy = true;
+      preloadAt = t;
+      Promo.preload(promos, function (ready) {
+        if (run !== preloadRun) return; // an older, slower load must not overwrite a newer one
+        preloadBusy = false;
+        promoReady = ready;
+      });
+    } else if (changed) promoVersion = feed.version;
     if (forcedPromo && promoReady[forcedPromo] && box && !busy && !fading) {
       for (var i = 0; promos && i < promos.length; i++) {
         if (promos[i].id === forcedPromo) { forcedPromo = null; clearTimeout(nextTimer); busy = true; place(); promoScene(promos[i]); return; }
