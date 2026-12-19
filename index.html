@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Bebas+Neue&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="/assets/v2/img/smoked-rizo-720.webp" type="image/webp">
-  <link rel="stylesheet" href="/assets/v2/css/site.css?v=4">
+  <link rel="stylesheet" href="/assets/v2/css/site.css?v=6">
 
   <script type="application/ld+json">
   {
@@ -221,8 +221,33 @@
             بنينا بأيدينا البرامج اللي تشغّل سموكيز: نظام واحد مترابط من الكاشير للمطبخ للموظفين للشاشات.
           </p>
         </header>
+        <div class="flow" aria-hidden="true">
+          <div class="flow__track"><span class="flow__dot"></span></div>
+          <ol class="flow__nodes">
+            <li><i>📱</i><span data-en="Order">الطلب</span></li>
+            <li><i>🧾</i><span data-en="Cashier">الكاشير</span></li>
+            <li><i>🔥</i><span data-en="Kitchen screen">شاشة المطبخ</span></li>
+            <li><i>✅</i><span data-en="Ready">جاهز</span></li>
+          </ol>
+        </div>
         <ul class="sys">
           <li class="sys__card">
+            <div class="sys__demo demo-pos" aria-hidden="true">
+              <div class="dp-screen">
+                <div class="dp-row"><span></span><b>6,500</b></div>
+                <div class="dp-row"><span></span><b>6,000</b></div>
+                <div class="dp-row"><span></span><b>2,500</b></div>
+                <div class="dp-total"><span data-en="Total">المجموع</span><b>15,000</b></div>
+              </div>
+              <div class="dp-printer">
+                <div class="dp-slot"></div>
+                <div class="dp-feed"><div class="dp-paper"><i></i><i></i><i></i><i></i></div></div>
+              </div>
+              <div class="dp-net">
+                <span class="dp-off"><i></i><span data-en="No internet · still selling">بدون إنترنت · يبيع عادي</span></span>
+                <span class="dp-sync"><i></i><span data-en="Synced with HQ ✓">تمت المزامنة مع الإدارة ✓</span></span>
+              </div>
+            </div>
             <span class="sys__tag" data-en="POS">نقطة البيع</span>
             <h3 data-en="Cashier that never stops">كاشير ما يتوقف</h3>
             <ul>
@@ -233,6 +258,11 @@
             </ul>
           </li>
           <li class="sys__card">
+            <div class="sys__demo demo-kds" aria-hidden="true">
+              <div class="dk-t dk-t--ok"><b>#101</b><i></i><i></i><i></i><span class="dk-bar"><s></s></span><em data-en="Ready">جاهز</em></div>
+              <div class="dk-t dk-t--late"><b>#102</b><i></i><i></i><span class="dk-bar"><s></s></span><em data-en="Late">متأخر</em></div>
+              <div class="dk-t dk-t--new"><b>#103</b><i></i><i></i><i></i><span class="dk-bar"><s></s></span></div>
+            </div>
             <span class="sys__tag" data-en="KDS">شاشات المطبخ</span>
             <h3 data-en="A kitchen that sees every order">مطبخ يشوف كل طلب</h3>
             <ul>
@@ -243,6 +273,20 @@
             </ul>
           </li>
           <li class="sys__card">
+            <div class="sys__demo demo-att" aria-hidden="true">
+              <div class="da-pad">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M16 46c-2-5-3-10-2-15 2-10 9-17 18-17s16 6 18 15"/><path d="M22 52c-3-5-4-10-3-15 1-6 6-11 13-11 6 0 11 5 11 11v4"/>
+                  <path d="M31 58c-3-5-5-11-5-18 0-3 3-6 6-6s5 3 5 6c0 6 2 11 5 15"/><path d="M43 52c-1-4-1-8-1-12"/><path d="M50 44c1-4 1-8 0-12"/>
+                </svg>
+                <span class="da-scan"></span>
+              </div>
+              <ul class="da-log">
+                <li class="da-r1"><span data-en="Cashier">الكاشير</span><b>09:58</b><em data-en="On time">بالوقت</em></li>
+                <li class="da-r2"><span data-en="Kitchen">المطبخ</span><b>10:01</b><em data-en="On time">بالوقت</em></li>
+                <li class="da-r3"><span data-en="Service">الخدمة</span><b>10:09</b><em class="is-late" data-en="+9 min">+9 د</em></li>
+              </ul>
+            </div>
             <span class="sys__tag" data-en="Attendance &amp; HR">الحضور والموارد البشرية</span>
             <h3 data-en="A team on the clock">فريق منضبط بالوقت</h3>
             <ul>
@@ -253,6 +297,17 @@
             </ul>
           </li>
           <li class="sys__card">
+            <div class="sys__demo demo-tv" aria-hidden="true">
+              <div class="tv">
+                <div class="tv__screen" data-tv>
+                  <div class="tv__s"><img src="/assets/v2/img/smoked-rizo-400.webp" alt="" loading="lazy" width="400" height="290"></div>
+                  <div class="tv__s"><img src="/assets/v2/img/classic-burger-400.webp" alt="" loading="lazy" width="400" height="290"></div>
+                  <div class="tv__s"><img src="/assets/v2/img/loaded-box-400.webp" alt="" loading="lazy" width="400" height="290"></div>
+                </div>
+                <span class="tv__live"><i></i>LIVE</span>
+              </div>
+              <span class="tv__stand"></span>
+            </div>
             <span class="sys__tag" data-en="Digital signage">القوائم الرقمية</span>
             <h3 data-en="Menu boards that update themselves">قوائم تحدّث نفسها</h3>
             <ul>
@@ -345,7 +400,7 @@
     </a>
   </div>
 
-  <script src="/assets/v2/js/site.js?v=2" defer></script>
+  <script src="/assets/v2/js/site.js?v=3" defer></script>
   <script src="/webchat-widget.js?v=5" defer></script>
 </body>
 </html>

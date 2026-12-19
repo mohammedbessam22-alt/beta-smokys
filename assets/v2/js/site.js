@@ -142,10 +142,25 @@
     $('[data-hero-price]').hidden = false;
   }
 
+  // Menu-TV demo: the top 3 dishes with today's prices, like the real screens.
+  function renderTv(d) {
+    const tv = $('[data-tv]');
+    if (!tv) return;
+    const en = lang() === 'en';
+    const top = d.featured.filter((p) => !NOT_RANKED.has(p.key) && p.items && p.items.length).slice(0, 3);
+    if (top.length < 3) return;
+    tv.innerHTML = top.map((p) => `
+      <div class="tv__s">
+        <img src="/assets/v2/img/${esc(p.key)}-400.webp" alt="" width="400" height="290" loading="lazy">
+        <p>${esc(en ? p.headlineEn : p.headlineAr)}<b>${num(Math.min(...p.items.map((i) => i.price)))}</b><small>${iqd()}</small></p>
+      </div>`).join('');
+  }
+
   function render(d) {
     renderCards(d);
     renderCats(d);
     renderHero(d);
+    renderTv(d);
   }
 
   // ── Open now (Baghdad time) ────────────────────────────────────────────────
@@ -205,6 +220,15 @@
     const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    // Run the systems animations only while they are on screen.
+    const sys = $('.systems');
+    if (sys) {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => sys.classList.toggle('is-live', e.isIntersecting), { rootMargin: '80px' }).observe(sys);
+      } else {
+        sys.classList.add('is-live');
+      }
+    }
     if ('IntersectionObserver' in window && hero) {
       new IntersectionObserver(([e]) => bar.classList.toggle('is-on', !e.isIntersecting), { threshold: 0.15 }).observe(hero);
     } else {
