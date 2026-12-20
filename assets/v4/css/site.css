@@ -600,3 +600,9 @@ html.js[dir='ltr'] .led.rv { transform-origin: left center; }
 @media (prefers-reduced-motion: reduce) {
   .js .led.rv, .js .place__item.rv, .js .place__item.rv img, .js .sec__title.rv, .js .fr__title.rv, .js .fr__fig.rv .fr__num, .js .tile.rv .tile__img img { transform: none !important; clip-path: none !important; filter: none !important; opacity: 1 !important; }
 }
+
+/* admin portal login in the navbar */
+.hdr__admin { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 16px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .45); color: #fff; font: 700 .85rem/1 var(--f-body); text-decoration: none; transition: background-color .2s, border-color .2s; }
+.hdr__admin svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hdr__admin:hover { background: rgba(0, 0, 0, .25); border-color: #fff; }
+@media (max-width: 640px) { .hdr__admin { padding-inline: 0; width: 48px; justify-content: center; } .hdr__admin span { display: none; } }
