@@ -47,6 +47,9 @@ select json_build_object(
   'featured', coalesce((select json_agg(json_build_object('key', key, 'headlineAr', headline_ar, 'headlineEn', headline_en,
                   'taglineAr', tagline_ar, 'items', items, 'sold60', sold60) order by sold60 desc, sort_order)
                 from promo where items is not null), '[]'::json),
+  'signature', json_build_object('key', 'crispy-roll-chicken', 'nameAr', 'كرسبي رول دجاج', 'name', 'Crispy Roll Chicken',
+                 'minPrice', (select round(max(i.standard_rate)) from items i  -- owner 2026-12-20: price is 8,000 (a 7,500 duplicate also exists)
+                               where i.is_active and not i.hide_from_online_menu and trim(i.name_ar) = 'كرسبي رول دجاج اورجنال')),
   'categories', coalesce((select json_agg(json_build_object('nameAr', name_ar, 'name', name, 'items', items,
                   'minPrice', round(min_price), 'sold60', sold60) order by sold60 desc) from cat), '[]'::json)
 );
